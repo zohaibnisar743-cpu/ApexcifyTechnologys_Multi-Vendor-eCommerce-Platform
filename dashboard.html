@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS | Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0a0a0c;
+            color: #fff;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 100px auto;
+            padding: 2rem;
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .panel h3 {
+            margin-bottom: 1.5rem;
+            color: #00f0ff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        th {
+            color: #ccc;
+            font-weight: 600;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: #fff;
+            font-family: inherit;
+        }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" style="background: rgba(10, 10, 12, 0.95);">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="assets/images/logo.png" alt="NEXUS Logo" id="nav-logo">
+                <span>NEXUS</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h2>Welcome, <span id="user-name">User</span></h2>
+            <span class="badge" id="user-role" style="background: #00f0ff; color: #000; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; text-transform: uppercase;">Role</span>
+        </div>
+
+        <div class="dashboard-content">
+            
+            <!-- CUSTOMER VIEW -->
+            <div id="customer-view" class="view-section">
+                <div class="panel">
+                    <h3>My Orders</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-list">
+                            <!-- Orders injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VENDOR VIEW -->
+            <div id="vendor-view" class="view-section">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+                    <div class="panel">
+                        <h3>Add New Product</h3>
+                        <form id="add-product-form">
+                            <div class="form-group">
+                                <label>Product Name</label>
+                                <input type="text" id="p-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Price ($)</label>
+                                <input type="number" step="0.01" id="p-price" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="p-category">
+                                    <option value="audio">Audio</option>
+                                    <option value="wearables">Wearables</option>
+                                    <option value="accessories">Accessories</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Image URL</label>
+                                <input type="text" id="p-image" placeholder="https://..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="p-desc" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Product</button>
+                        </form>
+                    </div>
+                    <div class="panel">
+                        <h3>My Products</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vendor-products-list">
+                                <!-- Products injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ADMIN VIEW -->
+            <div id="admin-view" class="view-section">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div class="panel">
+                        <h3>All Users</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-list">
+                                <!-- Users injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="panel">
+                        <h3>All Orders</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-list">
+                                <!-- Orders injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('nexus_token');
+        const user = JSON.parse(localStorage.getItem('nexus_user'));
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('user-name').textContent = user.name;
+        document.getElementById('user-role').textContent = user.role;
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('nexus_token');
+            localStorage.removeItem('nexus_user');
+            window.location.href = 'index.html';
+        });
+
+        if (user.role === 'customer') {
+            document.getElementById('customer-view').classList.add('active');
+            loadOrders();
+        } else if (user.role === 'vendor') {
+            document.getElementById('vendor-view').classList.add('active');
+            loadVendorProducts();
+        } else if (user.role === 'admin') {
+            document.getElementById('admin-view').classList.add('active');
+            loadAdminData();
+        }
+
+        async function loadOrders() {
+            try {
+                const res = await fetch('http://localhost:8000/api/orders', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to fetch orders');
+                const orders = await res.json();
+                const tbody = document.getElementById('orders-list');
+                
+                if (orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4">No orders found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = orders.map(o => `
+                    <tr>
+                        <td>#${o.id}</td>
+                        <td>$${o.totalAmount.toFixed(2)}</td>
+                        <td style="text-transform: capitalize;">${o.status}</td>
+                        <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadVendorProducts() {
+            try {
+                const res = await fetch('http://localhost:8000/api/vendor/products', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to fetch vendor products');
+                const products = await res.json();
+                const tbody = document.getElementById('vendor-products-list');
+                
+                if (products.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3">No products found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = products.map(p => `
+                    <tr>
+                        <td>${p.name}</td>
+                        <td>$${p.price.toFixed(2)}</td>
+                        <td style="text-transform: capitalize;">${p.category}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadAdminData() {
+            try {
+                const userRes = await fetch('http://localhost:8000/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (userRes.ok) {
+                    const users = await userRes.json();
+                    document.getElementById('admin-users-list').innerHTML = users.map(u => `
+                        <tr>
+                            <td>${u.name || '-'}</td>
+                            <td>${u.email}</td>
+                            <td style="text-transform: capitalize;">${u.role}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                const orderRes = await fetch('http://localhost:8000/api/admin/orders', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (orderRes.ok) {
+                    const orders = await orderRes.json();
+                    document.getElementById('admin-orders-list').innerHTML = orders.map(o => `
+                        <tr>
+                            <td>#${o.id}</td>
+                            <td>-</td>
+                            <td>$${o.totalAmount.toFixed(2)}</td>
+                            <td style="text-transform: capitalize;">${o.status}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch(err) {
+                console.error('Failed to load admin data:', err);
+            }
+        }
+
+        const addProductForm = document.getElementById('add-product-form');
+        if (addProductForm) {
+            addProductForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    name: document.getElementById('p-name').value,
+                    price: parseFloat(document.getElementById('p-price').value),
+                    category: document.getElementById('p-category').value,
+                    image: document.getElementById('p-image').value,
+                    description: document.getElementById('p-desc').value
+                };
+
+                try {
+                    const res = await fetch('http://localhost:8000/api/products/', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        alert('Product added successfully!');
+                        addProductForm.reset();
+                        loadVendorProducts();
+                    } else {
+                        alert('Failed to add product');
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

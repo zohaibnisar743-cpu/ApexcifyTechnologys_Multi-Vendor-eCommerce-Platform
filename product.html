@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS | Product Details</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #0a0a0c; color: #fff; }
+        .product-page {
+            max-width: 1200px;
+            margin: 120px auto 40px;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+        .product-image-container img {
+            width: 100%;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+        }
+        .product-details h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .product-price {
+            font-size: 2rem;
+            color: #00f0ff;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+        .product-description {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        .add-to-cart-large {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+        }
+        .reviews-section {
+            grid-column: 1 / -1;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+        }
+        .reviews-section h2 {
+            margin-bottom: 2rem;
+        }
+        .review-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .review-card .stars {
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+        .review-form {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: #fff;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" style="background: rgba(10, 10, 12, 0.95);">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="assets/images/logo.png" alt="NEXUS Logo" id="nav-logo">
+                <span>NEXUS</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li id="nav-auth"><a href="login.html">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="product-page" id="product-page">
+        <!-- Injected via JS -->
+        <p>Loading product...</p>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        const token = localStorage.getItem('nexus_token');
+        const user = JSON.parse(localStorage.getItem('nexus_user'));
+
+        if (user) {
+            document.getElementById('nav-auth').innerHTML = `<a href="dashboard.html">Dashboard</a>`;
+        }
+
+        async function loadProduct() {
+            try {
+                const res = await fetch(`http://localhost:8000/api/products/${productId}/`);
+                if (!res.ok) throw new Error('Product not found');
+                const product = await res.json();
+                
+                const container = document.getElementById('product-page');
+                
+                const formattedPrice = new Intl.NumberFormat('en-US', {
+                    style: 'currency', currency: 'USD'
+                }).format(product.price);
+
+                container.innerHTML = `
+                    <div class="product-image-container">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="product-details">
+                        <span style="text-transform: uppercase; letter-spacing: 2px; color: #aaa;">${product.category}</span>
+                        <h1>${product.name}</h1>
+                        <div class="product-price">${formattedPrice}</div>
+                        <p class="product-description">${product.description}</p>
+                        <button class="btn btn-primary add-to-cart-large" onclick="addToCartUI(${product.id}, '${product.name.replace(/'/g, "\\'")}', ${product.price}, '${product.image}')">
+                            <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                        </button>
+                    </div>
+
+                    <div class="reviews-section">
+                        <h2>Customer Reviews</h2>
+                        <div id="reviews-list">Loading reviews...</div>
+                        
+                        ${user ? `
+                            <div class="review-form">
+                                <h3>Write a Review</h3>
+                                <form id="submit-review-form">
+                                    <div class="form-group">
+                                        <label>Rating</label>
+                                        <select id="review-rating" required>
+                                            <option value="5">5 - Excellent</option>
+                                            <option value="4">4 - Good</option>
+                                            <option value="3">3 - Average</option>
+                                            <option value="2">2 - Poor</option>
+                                            <option value="1">1 - Terrible</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Review Comment</label>
+                                        <textarea id="review-comment" rows="4" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                                </form>
+                            </div>
+                        ` : '<p style="margin-top: 2rem;">Please <a href="login.html" style="color: #00f0ff;">login</a> to write a review.</p>'}
+                    </div>
+                `;
+
+                loadReviews();
+
+                if (user) {
+                    document.getElementById('submit-review-form').addEventListener('submit', submitReview);
+                }
+
+            } catch (err) {
+                document.getElementById('product-page').innerHTML = `<h2>Error: ${err.message}</h2>`;
+            }
+        }
+
+        async function loadReviews() {
+            try {
+                const res = await fetch(`http://localhost:8000/api/products/${productId}/reviews`);
+                const reviews = await res.json();
+                const list = document.getElementById('reviews-list');
+                
+                if (reviews.length === 0) {
+                    list.innerHTML = '<p>No reviews yet.</p>';
+                    return;
+                }
+
+                list.innerHTML = reviews.map(r => `
+                    <div class="review-card">
+                        <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                        <p style="margin-bottom: 0.5rem">${r.comment}</p>
+                        <small style="color: #888;">By ${r.User ? r.User.name : 'Unknown'} on ${new Date(r.createdAt).toLocaleDateString()}</small>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load reviews', err);
+            }
+        }
+
+        async function submitReview(e) {
+            e.preventDefault();
+            const rating = document.getElementById('review-rating').value;
+            const comment = document.getElementById('review-comment').value;
+
+            try {
+                const res = await fetch(`http://localhost:8000/api/products/${productId}/reviews`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ rating, comment })
+                });
+
+                if (res.ok) {
+                    alert('Review submitted!');
+                    document.getElementById('submit-review-form').reset();
+                    loadReviews();
+                } else {
+                    alert('Failed to submit review.');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function addToCartUI(id, name, price, image) {
+            let cart = JSON.parse(localStorage.getItem('nexus_cart')) || [];
+            const existing = cart.find(i => i.id === id);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ id, name, price, image, quantity: 1 });
+            }
+            localStorage.setItem('nexus_cart', JSON.stringify(cart));
+            alert('Added to cart!');
+        }
+
+        loadProduct();
+    </script>
+</body>
+</html>
